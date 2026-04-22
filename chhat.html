@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complaint Notes</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f4f4; padding: 20px; }
+        .container { max-width: 600px; margin: auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        h2 { text-align: center; }
+        textarea { width: 100%; height: 120px; padding: 10px; border-radius: 5px; border: 1px solid #ccc; resize: none; box-sizing: border-box; }
+        button { padding: 10px 15px; margin-top: 10px; border: none; border-radius: 5px; cursor: pointer; }
+        .add-btn { background: #007bff; color: #fff; }
+        .clear-btn { background: #dc3545; color: #fff; margin-left: 10px; }
+        .notes { margin-top: 20px; }
+        .note { background: #e9f7ef; padding: 15px; border-left: 5px solid #28a745; margin-bottom: 10px; border-radius: 5px; position: relative; }
+        .note-header { display: flex; justify-content: space-between; font-size: 12px; color: #555; margin-bottom: 5px; padding-right: 20px; }
+        .note-text { font-size: 14px; white-space: pre-wrap; }
+        .delete-note { position: absolute; top: 5px; right: 10px; color: #aaa; cursor: pointer; font-weight: bold; }
+        .delete-note:hover { color: #dc3545; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Complaint / Notes</h2>
+    <textarea id="noteInput" placeholder="Write your complaint..."></textarea>
+    <button class="add-btn" onclick="addNote()">Add Note</button>
+    <button class="clear-btn" onclick="clearNotes()">Clear All</button>
+    <div class="notes" id="notesContainer"></div>
+</div>
+
+<script>
+    // Load notes immediately when page opens
+    document.addEventListener("DOMContentLoaded", displayNotes);
+
+    function addNote() {
+        let text = document.getElementById("noteInput").value.trim();
+        if (text === "") {
+            alert("Please write something!");
+            return;
+        }
+
+        let now = new Date();
+        let noteObj = {
+            id: Date.now(),
+            date: now.toLocaleDateString(),
+            time: now.toLocaleTimeString(),
+            content: text
+        };
+
+        // Get existing notes from LocalStorage, add new one, and save back
+        let notes = JSON.parse(localStorage.getItem("myNotes") || "[]");
+        notes.unshift(noteObj); // Add to the start of array
+        localStorage.setItem("myNotes", JSON.stringify(notes));
+
+        document.getElementById("noteInput").value = "";
+        displayNotes();
+    }
+
+    function displayNotes() {
+        let notesContainer = document.getElementById("notesContainer");
+        let notes = JSON.parse(localStorage.getItem("myNotes") || "[]");
+        
+        notesContainer.innerHTML = "";
+
+        notes.forEach(note => {
+            let noteDiv = document.createElement("div");
+            noteDiv.className = "note";
+            noteDiv.innerHTML = 
+                <span class="delete-note" onclick="deleteNote(${note.id})">&times;</span>
+                <div class="note-header">
+                    <span>${note.date}</span>
+                    <span>${note.time}</span>
+                </div>
+                <div class="note-text">${note.content}</div>
+            ;
+            notesContainer.appendChild(noteDiv);
+        });
+    }
+
+    function deleteNote(id) {
+        let notes = JSON.parse(localStorage.getItem("myNotes") || "[]");
+        notes = notes.filter(note => note.id !== id);
+        localStorage.setItem("myNotes", JSON.stringify(notes));
+        displayNotes();
+    }
+
+    function clearNotes() {
+        if (confirm("Are you sure you want to delete ALL notes?")) {
+            localStorage.removeItem("myNotes");
+            displayNotes();
+        }
+    }
+</script>
+
+</body>
+</html>
